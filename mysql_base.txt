@@ -1,0 +1,2120 @@
+
+-------------上次编辑行：2100
+
+数据库的基础知识：
+数据：对客观事物进行的描述，有多种表现形式，如：字母、文字、文本、图形、音频、视频等。
+数据库：数据库是数据管理的有效技术，由存放数据的结构化数据表和表与表间的结构关系组成
+数据库管理系统：（Database Management System，DBMS）是用来定义和管理数据库的软件。
+数据库应用程序：（Database Application System，DBAS）是在数据库管理系统基础上，
+使用数据库管理系统的语法，开发的直接面对用户的应用程序。
+常见的应用程序有：
+数据库管理员（Database Administrator，DBA）是指对数据库管理系统进行操作的人员，其主要
+负责数据库的运营和维护。
+
+数据库分类：
+1.关系型数据库：
+关系型数据库最典型的数据结构是表，由二维表及其之间的联系所组成的一个数据组织。
+可以采用结构化查询语言（SQL）对数据库进行操作。
+2.非关系型数据库
+非关系型数据库也称之为NoSQL数据库，是一种数据结构化存储方法的集合，可以是文档或者键值对等
+
+MySQL简介
+MySQL 是一个关系型数据库管理系统， 由瑞典 MySQL AB 公司开发， 目前属于 Oracle 公司
+MySQL特点：开源，可以运行于多个系统上，并且支持多种语言，可储存较大的数据内容，可以自己定制
+
+MySQL分类：社区版[推荐]和企业版
+
+MySQL的下载和安装
+
+对于linux服务器：
+更新yum源
+帮助文档：https://mirror.tuna.tsinghua.edu.cn/help/mysql/
+新建 /etc/yum.repos.d/mysql-community.repo，内容如下：
+[mysql-connectors-community]
+name=MySQL Connectors Community
+baseurl=https://mirrors.tuna.tsinghua.edu.cn/mysql/yum/mysql-connectors-community-el7-$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=https://repo.mysql.com/RPM-GPG-KEY-mysql
+
+[mysql-tools-community]
+name=MySQL Tools Community
+baseurl=https://mirrors.tuna.tsinghua.edu.cn/mysql/yum/mysql-tools-community-el7-$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=https://repo.mysql.com/RPM-GPG-KEY-mysql
+
+[mysql-5.7-community]
+name=MySQL 5.7 Community Server
+baseurl=https://mirrors.tuna.tsinghua.edu.cn/mysql/yum/mysql-5.7-community-el7-$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=https://repo.mysql.com/RPM-GPG-KEY-mysql
+
+清空旧的rpm软件包缓存信息
+yum clean metadata
+Loaded plugins: fastestmirror
+Repository base is listed more than once in the configuration
+Repository updates is listed more than once in the configuration
+Repository extras is listed more than once in the configuration
+Repository plus is listed more than once in the configuration
+Cleaning repos: base extras updates
+10 metadata files removed
+6 sqlite files removed
+0 metadata files removed
+生成新的rpm软件包缓存信息[推荐，定时更新yum源]
+yum makecache 
+
+安装数据库
+yum -y install mysql-community-server --allowerasing --nogpgcheck
+ 
+mysql软件的配置
+
+启动MySQL服务
+systemctl start mysqld 
+
+找到登录的临时密码
+MySQL已经正常运行，不过要想进入MySQL,还得先找出此时root用户的密码
+通过如下命令可以在日志文件中找出密码：
+cat /var/log/mysqld.log | grep password 
+2025-11-18T13:05:25.736462Z 1 [Note] A temporary password is generated for root@localhost: 0EaZpWyER;IW
+
+复制上边的密码进入数据库
+mysql -uroot -p
+注意:
+输入初始密码，登录进去后，此时不能做任何事情
+因为MySQL默认必须修改密码之后, 才能操作
+
+修改密码
+ALTER USER 'root'@'localhost' IDENTIFIED BY '123456';
+问题
+提示如下错误：
+ERROR 1819 (HY000): Your password does not satisfy the current policy requirements
+
+原因是：密码太简单，不允许
+解决方案
+修改密码策略，因为密码太复杂不方便后期测试
+修改密码策略
+使用命令修改密码策略两种方式：
+mysql> set global validate_password_policy=0;
+Query OK, 0 rows affected (0.00 sec)
+mysql> set global validate_password_policy=LOW;
+Query OK, 0 rows affected (0.00 sec)
+mysql> SET GLOBAL validate_password_length=6;
+Query OK, 0 rows affected (0.00 sec)
+
+修改密码
+ALTER USER 'root'@'localhost' IDENTIFIED BY '123456';
+开启远程连接
+use mysql;
+update user set host ="%" where user = "root";
+#user:指定要设定的用户，不指定时，默认所有用户
+#Host列指定了允许用户登录所使用的IP，比如
+#user=root Host=192.168.1.1。
+#代表root用户只能通过192.168.1.1的客户端去访问。
+#user=root Host=localhost，表示只能通过本机客户端去访问。
+#而%是个通配符[代表0或者多个任意字符]，如果Host=192.168.1.%，
+#那代表，只要IP地址前缀为“192.168.1.”的客户端都可以连接。
+#如果Host=%，表示所有IP都有连接权限。
+# 刷新信息
+flush privileges;#刷新特权
+exit#退出mysql
+
+#设置开机自启动
+systemctl enable mysqld
+#启动
+systemctl restart mysqld 
+#查看状态
+systemctl status mysqld
+
+对于Windows系统：
+MySQL软件的安装
+MySQL官网地址：mysql.com
+安装与卸载的帮助网页：https://www.itbaizhan.com/course/id/33751.html
+小皮面板（phpstudy）是一款集成服务器环境管理工具，支持快速部署PHP、Java、Python、Node.js等网站环境，
+集成数据库、FTP、SSL证书等功能，适用于本地开发和服务器运维。
+下载地址:https://m.xp.cn/download
+
+安装流程：
+卸载旧版本----MySQL installer1.6---安装新版本--custom---选择Mysql Server 8.0---excute执行-
+---可以修改mysql的端口，默认为3306,设置root用户的密码 123456---选择默认
+
+Mysql的使用：
+1.使用自带工具连接MySQL
+#客户端为linux系统时
+mysql命令
+mysql -h <serverIP> -P<port> -u<username> -p<password>
+#服务器在远端网络
+mysql -h IP地址 -P3306 -uroot -p123456
+#服务器在本地，且默认使用 3306 端口号
+mysql -h 127.0.0.1 -P3306 -uroot -p123456
+或者
+mysql -uroot -p123456
+如果在参数 -p 之后未输入任何内容，那么将以隐藏密码的方式登录：
+登录mysql后，可以通过 exit;、quit 和 \q 中的任何一个指令退出 MySQL
+
+2.使用Navicat工具连接MySQL
+Navicat Premium 15的安装和使用
+帮助网页：https://www.itbaizhan.com/course/id/10142.html
+
+file--new connection--设置mysql的主机ID，用户名，密码和端口号---保存
+本地连接为：localhost
+Tips：centos上的mysql需要额外的配置，才能使用Navicat连接[以后抽时间配置]
+
+
+SQL语言：
+结构化查询语言(Structured Query Language)简称：是一种数据库查询和管理的程序语言
+SQL语言分类：
+1.数据查询语言（DQL：Data Query Language）：用以从表中获得数据
+常用语句：
+SELECT
+FROM
+WHERE
+ORDER BY
+HAVING[约束分组结果]
+2.数据操作语言（DML：Data Manipulation Language）：用于添加，修改和删除表中的行。
+常用语句：
+INSERT：添加数据
+UPDATE：更新数据
+DELETE：删除数据
+3.数据定义语言（DDL：Data Definition Language）：管理数据库中对象
+常用语句：
+CREATE：创建数据库对象
+ALTER：修改数据库对象
+DROP：删除数据库对象
+4.数据控制语言（DCL：Data Control Language）：控制用户对数据库对象的访问
+常用语句:
+GRANT：授予用户某种权限
+REVOKE：回收授予的某种权限
+5.事务控制语言（TCL ：Transaction Control Language）: 确保被 DML 语句影响的表中，所有行能及时的更新
+常用语句:
+COMMIT：提交事务
+ROLLBACK：回滚事务
+SAVEPOINT：设置回滚点
+Tips:
+数据操纵语言DML（insert、update、delete）针对表中的数据 ；
+而数据定义语言DDL（create、alter、drop）针对数据库中对象，
+比如数据库database、表table、索引index、视图view、存储过程procedure、触发器trigger；
+
+SQL语言语法
+SQL语句不区分大小写，关键字建议大写。
+SQL语句可以单行或多行书写，以分号结尾
+
+
+&MySQL中DDL操作
+创建与管理数据库(使用SQL语句)
+1.创建数据库 DDL语句
+CREATE DATABASE  数据库名 DEFAULT CHARACTER SET  字符编码;
+示例
+创建数据库：
+create database test default character set utf8;
+查看数据库信息：
+show databases;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| db01               |
+| mydata             |
+| mysql              |
+| performance_schema |
+| sys                |
+| test               |
++--------------------+
+
+查看数据库编码：
+select schema_name,default_character_set_name from information_schema.schemata 
+where schema_name = 'test';
++-------------+----------------------------+
+| schema_name | default_character_set_name |
++-------------+----------------------------+
+| test        | utf8                       |
++-------------+----------------------------+
+
+
+2.修改数据库 
+大多数数据库系统不支持直接修改数据库名称
+
+3.使用数据库
+USE 数据库名;
+示例：
+use mydata;
+show tables;#查看数据库中的表
++------------------+
+| Tables_in_mydata |
++------------------+
+| person           |
+| scores           |
++------------------+
+
+4.删除数据库 DDL语句
+DROP DATABASE  数据库名称;
+示例：
+drop database test;
+
+
+MySQL中的数据类型
+1.整数类型
+MySQL数据类型	含义（有符号）
+tinyint(m)	1个字节 范围(-128~127)
+smallint(m)	2个字节 范围(-32768~32767)
+mediumint(m)	3个字节 范围(-8388608~8388607)
+int(m)	4个字节 范围(-2147483648~2147483647)
+bigint(m)	8个字节 范围(+-9.22*10的18次方)
+Tips：
+数值类型中的长度 m 是指显示长度，并不表示存储长度，只有字段指定 zerofill 时有用
+int(3) ，如果实际值是 2 ，如果列指定了 zerofill ，查询结果就是 002 ，左边用 0 来 填充
+
+2.浮点类型
+MySQL数据类型	含义
+float(m,d)	单精度浮点型 8位精度(4字节) m总长度，d小数长度
+double(m,d)	双精度浮点型 16位精度(8字节) m总长度，d小数长度
+Tips: 
+使用浮点类型时，必须指定m和d
+double(5,2),如果实际值是 2,则表示 2.00
+
+3.字符类型
+MySQL数据类型	含义
+char(n)	固定长度，最多255个字符
+tinytext	可变长度，最多255个字符
+varchar(n)	可变长度，最多65535个字符
+text	可变长度，最多65535个字符
+mediumtext	可变长度，最多2的24次方-1个字符
+longtext	可变长度，最多2的32次方-1个字符
+Tips：
+使用char，varchar必须要指定n, n 代表字符串的最大长度
+char和varchar：
+char长度固定， 即每条数据占用相等的字节空间；适合于身份证号码、手机号码等定长的数据。
+varchar可变长度，可以设置最大长度；适合用在长度可变的数据。
+text不设置长度， 当不知道属性的最大长度时，适合用text。
+按照查询速度： char最快， varchar次之，text最慢。
+字符串型使用建议：
+经常变化的字段用varchar
+知道固定长度的用char
+尽量用varchar
+超过255字符的只能用varchar或者text
+能用varchar的地方不用text
+
+4.日期类型
+MySQL数据类型	含义
+date	日期 YYYY-MM-DD
+time	时间 HH:MM:SS
+datetime	日期时间 YYYY-MM-DD HH:MM:SS
+timestamp	时间戳YYYYMMDD HHMMSS
+Tips：
+timestamp时间戳，支持时区处理
+
+5.二进制数据(BLOB)
+BLOB和TEXT存储方式不同，TEXT以文本方式存储，英文存储区分大小写，
+而Blob是以二进制方式存储，不分大小写。
+BLOB存储的数据只能整体读出。
+TEXT可以指定字符集，BLOB不用指定字符集。
+
+
+------------------
+
+创建表与管理表
+
+1.创建表格 DDL语句
+CREATE TABLE 表名(列名 类型,列名 类型......);
+#列名，也叫字段名,field
+
+示例：
+创建一个 employees 表包含雇员 ID ，雇员名字，雇员薪水。
+create table employees(employee_id int,employee_name varchar(10),salary float(8,2));
+查看已创建的表。
+show tables;
++----------------+
+| Tables_in_test |
++----------------+
+| employees      |
++----------------+
+
+2.修改表
+
+修改表名
+ALTER TABLE  旧表名 RENAME  新表名;
+示例：
+alter table employees rename emp;
+show tables;
++----------------+
+| Tables_in_test |
++----------------+
+| emp            |
++----------------+
+
+修改列名/字段名
+ALTER TABLE  表名 CHANGE COLUMN  旧列名 新列名 类型;
+示例：
+alter table emp change column employee_name name varchar(20);
+#查看表的结构信息
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | YES  |     | NULL    |       |
+| name        | varchar(20) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+修改列类型
+ALTER TABLE  表名 MODIFY  列名 新类型;
+示例：
+将name列的数据类型，修改为可变字符串，最大长度为40
+alter table emp modify name varchar(40);
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | YES  |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+添加新列
+ALTER TABLE  表名 ADD COLUMN  新列名 类型;
+#默认从最右边追加新的列
+示例：
+在 emp 表中添加佣金列，列名为 commission_pct。
+alter table emp add column commission_pct float(4,2);
+describe emp;
++----------------+-------------+------+-----+---------+-------+
+| Field          | Type        | Null | Key | Default | Extra |
++----------------+-------------+------+-----+---------+-------+
+| employee_id    | int(11)     | YES  |     | NULL    |       |
+| name           | varchar(40) | YES  |     | NULL    |       |
+| salary         | float(8,2)  | YES  |     | NULL    |       |
+| commission_pct | float(4,2)  | YES  |     | NULL    |       |
++----------------+-------------+------+-----+---------+-------+
+
+删除指定列
+ALTER TABLE  表名 DROP COLUMN  列名;
+示例:
+删除 emp 表中的 commission_pct
+alter table emp drop column commission_pct;
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | YES  |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+3.删除表 DDL语句
+DROP TABLE 表名;
+示例：
+删除 employees 表。
+drop table employees;
+
+
+MySQL中的约束
+数据库约束是对表中的数据进行进一步的限制，保证数据的正确性、有效性和完整性。
+常见的约束有:
+1、主键约束(Primary Key) PK
+主键是表的一个特殊字段/列，该字段能唯一标识该表中的每条信息/记录
+一般情况下，都会要求表中设置一个主键。
+主键约束的列中，不允许有重复出现，不能有空值
+保证数据的唯一性
+2、外键约束(Foreign Key) FK
+外键约束经常和主键约束一起使用，用来确保数据的一致性。
+外键也是表的一个特殊字段/列，它是另一张表主键的子集。外键使得两张表产生关联
+外键约束的列中，允许有重复，允许有空值，有值的话，必须是外表中主键列的元素
+保证数据的参照完整性
+3、唯一性约束(Unique)
+与主键约束相同的是，唯一约束能够确保列的唯一性，不允许重复
+与主键约束不同的是，唯一约束允许存在空值
+保证数据的唯一性
+4、非空约束(Not Null)
+约束表中的字段不能有空值，允许重复值
+保证数据没有空值
+5、检查约束(Check)
+检查约束/用户自定义约束,保证表中的字段满足自定义条件。目前 MySQL 数据库不支持检查约束。
+
+
+主键约束(Primary Key)
+单一主键
+使用一个列作为主键列，当该列的值有重复时，则违反唯一约束。
+联合主键
+使用多个列作为主键列，当多个列的值都相同时，则违反唯一约束。
+
+修改表---添加主键约束
+ALTER TABLE  表名 ADD PRIMARY KEY(列名)
+示例：
+将emp表中employee_id列，添加主键约束/修改为主键列
+alter table emp add primary key(employee_id);
+
+自增长的列：
+相关要求：
+一个表中只能有一个列为自动增长。
+自动增长的列的类型必须是整数类型。
+自动增长只能添加到具备主键约束与唯一性约束的列上。
+删除主键约束或唯一性约束时，如果该列拥有自动增长能力，则需要先去掉自动增长，然后再删除约束。
+语法：
+alter table 表名 modify 主键列/唯一键列 类型 默认值;
+默认值default,为NULL,
+自增的关键字为,auto_increment
+示例：
+将 emp 表中的 employee_id 主键修改为自增长。
+alter table emp modify employee_id int(11) auto_increment;
+describe emp;
++-------------+-------------+------+-----+---------+----------------+
+| Field       | Type        | Null | Key | Default | Extra          |
++-------------+-------------+------+-----+---------+----------------+
+| employee_id | int(11)     | NO   | PRI | NULL    | auto_increment |
+| name        | varchar(40) | YES  |     | NULL    |                |
+| salary      | float(8,2)  | YES  |     | NULL    |                |
++-------------+-------------+------+-----+---------+----------------+
+
+修改表---删除主键约束
+ALTER TABLE  表名 DROP PRIMARY KEY;
+注意：
+删除主键时，如果主键列具备自动增长能力，需要先去掉自动增长，然后再删除主键。
+示例：
+删除emp表中的 employee_id 列的 主键约束。先去掉自动增长，再去掉主键约束
+alter table emp modify employee_id int(11);
+删除主键约束
+alter table emp drop primary key;
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+
+外键约束(Foreign Key)
+修改表---添加外键约束
+ALTER TABLE  表名 ADD CONSTRAINT  约束名 FOREIGN KEY( 列 名 ) REFERENCES  参照的表名(参照的列名);
+示例：
+创建 departments 表包含 department_id 、department_name ，location_id。
+create table departments(department_id int(11),department_name varchar(40),location_id int(11));
+修改departments表，向department_id列添加主键约束与自动递增。
+alter table departments add primary key(department_id);
+alter table departments modify department_id int(11) auto_increment; 
+describe departments;
++-----------------+-------------+------+-----+---------+----------------+
+| Field           | Type        | Null | Key | Default | Extra          |
++-----------------+-------------+------+-----+---------+----------------+
+| department_id   | int(11)     | NO   | PRI | NULL    | auto_increment |
+| department_name | varchar(40) | YES  |     | NULL    |                |
+| location_id     | int(11)     | YES  |     | NULL    |                |
++-----------------+-------------+------+-----+---------+----------------+
+修改 emp 表，添加 dept_id 列
+alter table emp add column dept_id int(11);
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
+| dept_id     | int(11)     | YES  |     | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+向 emp 表中的 dept_id 列添加外键约束
+alter table emp add constraint emp_fk foreign key(dept_id) references departments(department_id);
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
+| dept_id     | int(11)     | YES  | MUL | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+describe departments;
++-----------------+-------------+------+-----+---------+----------------+
+| Field           | Type        | Null | Key | Default | Extra          |
++-----------------+-------------+------+-----+---------+----------------+
+| department_id   | int(11)     | NO   | PRI | NULL    | auto_increment |
+| department_name | varchar(40) | YES  |     | NULL    |                |
+| location_id     | int(11)     | YES  |     | NULL    |                |
++-----------------+-------------+------+-----+---------+----------------+
+
+修改表---删除外键约束
+ALTER TABLE  表名 DROP FOREIGN KEY  约束名;
+示例：
+删除 dept_id 的外键约束
+alter table emp drop foreign key emp_fk;
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
+| dept_id     | int(11)     | YES  | MUL | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+
+唯一性约束(Unique)
+修改表----添加唯一性约束
+ALTER TABLE  表名 ADD CONSTRAINT  约束名 UNIQUE(列名);
+示例：
+向 emp 表中的 name 添加唯一约束
+alter table emp add constraint emp_unique unique(name);
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  | UNI | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
+| dept_id     | int(11)     | YES  | MUL | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+修改表----删除唯一性约束
+ALTER TABLE  表名 DROP KEY  约束名;
+示例：
+删除 name 的唯一约束。
+alter table emp drop key emp_unique;
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
+| dept_id     | int(11)     | YES  | MUL | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+非空约束(Not Null)
+修改表--添加非空约束
+alter table 表名 modify 列名 类型 约束条件1 约束条件2;
+约束条件:
+默认值的关键字为,default,
+自增的关键字为,auto_increment
+非空值的关键字为,not null
+示例：
+向 emp 表中的 salary 添加非空约束
+alter table emp modify salary float(8,2) not null;
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | NO   |     | NULL    |       |
+| dept_id     | int(11)     | YES  | MUL | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+修改表--删除非空约束
+alter table 表名 modify 列名 类型 约束条件1 约束条件2;
+约束条件:
+默认值的关键字为,default,
+自增的关键字为,auto_increment
+非空值的关键字为,not null
+示例：
+删除emp表中salary 的非空约束
+alter table emp modify salary float(8,2) null;
+describe emp;
++-------------+-------------+------+-----+---------+-------+
+| Field       | Type        | Null | Key | Default | Extra |
++-------------+-------------+------+-----+---------+-------+
+| employee_id | int(11)     | NO   |     | NULL    |       |
+| name        | varchar(40) | YES  |     | NULL    |       |
+| salary      | float(8,2)  | YES  |     | NULL    |       |
+| dept_id     | int(11)     | YES  | MUL | NULL    |       |
++-------------+-------------+------+-----+---------+-------+
+
+创建表时添加约束
+查询表中的约束信息：
+SHOW KEYS FROM  表名;
+示例：
+show keys from emp;
++-------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+| Table | Non_unique | Key_name | Seq_in_index | Column_name | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment |
++-------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+| emp   |          1 | emp_fk   |            1 | dept_id     | A         |           0 |     NULL | NULL   | YES  | BTREE      |         |               |
++-------+------------+----------+--------------+-------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+
+语法：
+CREATE Table 表名(列名 类型 约束条件1 约束条件2)
+创建 depts 表包含 department_id 该列为主键且自动增长，
+department_name 列不 允许重复，location_id 列不允含有空值。
+create table depts(department_id int(11) primary key auto_increment,
+department_name varchar(40) unique,location_id int(11) not null);
+show keys from depts;
++-------+------------+-----------------+--------------+-----------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+| Table | Non_unique | Key_name        | Seq_in_index | Column_name     | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment |
++-------+------------+-----------------+--------------+-----------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+| depts |          0 | PRIMARY         |            1 | department_id   | A         |           0 |     NULL | NULL   |      | BTREE      |         |               |
+| depts |          0 | department_name |            1 | department_name | A         |           0 |     NULL | NULL   | YES  | BTREE      |         |               |
++-------+------------+-----------------+--------------+-----------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+describe depts;
++-----------------+-------------+------+-----+---------+----------------+
+| Field           | Type        | Null | Key | Default | Extra          |
++-----------------+-------------+------+-----+---------+----------------+
+| department_id   | int(11)     | NO   | PRI | NULL    | auto_increment |
+| department_name | varchar(40) | YES  | UNI | NULL    |                |
+| location_id     | int(11)     | NO   |     | NULL    |                |
++-----------------+-------------+------+-----+---------+----------------+
+
+
+&MySQL中DML操作
+mysql -uroot -p123456
+show databases;
+use test;
+show tables;
+
+------添加数据(INSERT)
+1.选择插入
+INSERT INTO  表名(列名 1 ，列名 2 ，列名 3.....) VALUES(值 1 ，值 2 ，值 3......);
+示例：
+向 departments 表中添加一条数据，部门名称为 market ，工作地点 ID 为 1。
+insert into departments(department_name,location_id) values('market',1);
+Tips:如果主键是自动增长，则从1开始，默认每添加一条记录，则数值+1,
+descibe departments;#查看表的结构信息
+select * from departments;#查看表中的所有记录
++---------------+-----------------+-------------+
+| department_id | department_name | location_id |
++---------------+-----------------+-------------+
+|             1 | market          |           1 |
++---------------+-----------------+-------------+
+
+2.完全插入
+INSERT INTO  表名 VALUES(值 1 ，值 2 ，值 3......);
+Tips:如果主键是自动增长，需要使用 default 或者 null 或者 0 占位。
+示例：
+show keys from departments;
++-------------+------------+----------+--------------+---------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+| Table       | Non_unique | Key_name | Seq_in_index | Column_name   | Collation | Cardinality | Sub_part | Packed | Null | Index_type | Comment | Index_comment |
++-------------+------------+----------+--------------+---------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+| departments |          0 | PRIMARY  |            1 | department_id | A         |           1 |     NULL | NULL   |      | BTREE      |         |               |
++-------------+------------+----------+--------------+---------------+-----------+-------------+----------+--------+------+------------+---------+---------------+
+
+向 departments 表中添加一条数据，部门名称为 development ，工作地点 ID 为 2 。使用 default 占位。
+insert into departments values(default,'development',2);
+向 departments 表中添加一条数据，部门名称为human ，工作地点 ID 为 3 。使用 null 占 位
+insert into departments values(null,'human',3);
+向 departments 表中添加一条数据，部门名称为 teaching ，工作地点 ID 为 4 。使用 0 占 位。
+insert into departments values(0,"teaching",4);
+select * from departments;
++---------------+-----------------+-------------+
+| department_id | department_name | location_id |
++---------------+-----------------+-------------+
+|             1 | market          |           1 |
+|             2 | development     |           2 |
+|             3 | human           |           3 |
+|             4 | teaching        |           4 |
++---------------+-----------------+-------------+
+
+
+默认值处理(DEFAULT)
+在 MySQL 中可以使用 DEFAULT 为列设定一个默认值。
+如果在插入数据时并未指定该列的值，那么 MySQL 会将默认值添加到该列中
+
+创建表时指定列的默认值
+create table 表名(列名 类型 约束条件1 约束条件2)
+CREATE TABLE 表名(列名 类型 default 默认值,......);
+示例：
+创建 emp3 表，该表包含 emp_id 主键且自动增长，包含 name ，包含 address 该列默认 值为”未知”。
+create table emp3(emp_id int(11) primary key auto_increment,name varchar(10),
+address varchar(20) default 'Unknown');
+
+修改表添加新列并指定默认值
+ALTER TABLE 表名 ADD COLUMN 列名 类型 DEFAULT 默认值;
+示例：
+修改 emp3 表，添加job_id 该列默认值为 0。
+alter table emp3 add column job_id int(11) default 0;
+describe emp3;
++---------+-------------+------+-----+---------+----------------+
+| Field   | Type        | Null | Key | Default | Extra          |
++---------+-------------+------+-----+---------+----------------+
+| emp_id  | int(11)     | NO   | PRI | NULL    | auto_increment |
+| name    | varchar(10) | YES  |     | NULL    |                |
+| address | varchar(20) | YES  |     | Unknown |                |
+| job_id  | int(11)     | YES  |     | 0       |                |
++---------+-------------+------+-----+---------+----------------+
+
+插入数据时默认值的处理
+选择插入时，不指定该列的值，mysql会使用默认值插入该列；
+完全插入时，不指定该列的值，需要使用default占位，mysql才会使用默认值插入该列
+
+示例：
+向 emp3 表中添加数据，要求 address 列与job_id 列使用默认值作为该列的值。
+insert into emp3 values(default,'zs',default,default);
+insert into emp3(name) values("admin");
+ select * from emp3;
++--------+-------+---------+--------+
+| emp_id | name  | address | job_id |
++--------+-------+---------+--------+
+|      1 | zs    | Unknown |      0 |
+|      2 | admin | Unknown |      0 |
++--------+-------+---------+--------+
+
+
+-------更新数据(UPDATE)
+UPDATE 表名 SET  列名=值，列名=值 WHERE 条件;
+Tips：
+1.更新语句中一定要写出条件，否则表中的所有数据都会被更新。
+2.mysql中条件，是匹配满足特定条件的所有记录，
+如: emp_id=1,即匹配emp_id列值为1的所有记录
+3.执行逻辑为从右到左
+示例：
+更新 emp3 表中的 emp_id 为 1 的数据，添加 address 为 BeiJing。
+update emp3 set address='BeiJing' where emp_id=1;
+select * from emp3;
++--------+-------+---------+--------+
+| emp_id | name  | address | job_id |
++--------+-------+---------+--------+
+|      1 | zs    | BeiJing |      0 |
+|      2 | admin | Unknown |      0 |
++--------+-------+---------+--------+
+
+
+-------删除数据(DELETE)
+DELETE删除数据
+DELETE FROM  表名 WHERE 条件;
+Tips:
+1.在DELETE语句中，如果没有给定删除条件则会删除表中的所有数据。
+示例：
+删除 emp3 表中 emp_id 为 1 的雇员信息
+delete from emp3 where emp_id=1;
+select * from emp3;
++--------+-------+---------+--------+
+| emp_id | name  | address | job_id |
++--------+-------+---------+--------+
+|      2 | admin | Unknown |      0 |
++--------+-------+---------+--------+
+
+TRUNCATE清空表
+truncate:删除记录
+TRUNCATE TABLE  表名;
+示例：
+删除 emp3 表中的所有数据。
+truncate table emp3;
+清空表时DELETE与 TRUNCATE 区别
+truncate 是整体删除(速度较快)， delete 是逐条删除(速度较慢)；
+truncate 不写入服务器 log，delete 写入服务器 log，也就是 truncate 效率比 delete 高的原因；
+truncate 是会重置自增值，相当于自增列会被置为初始值，又重新从 1 开始记录，而不是接着原来的值。
+而 delete 删除以后，添加记录后，自增值仍然会继续累加。
+
+------查询数据(SELECT)
+基本select语句结构:
+select *|列名1,列名2,... from 表名;
+Tips：
+最简单的形式中，SELECT 语句必须包含下面的内容：
+一个 SELECT 子句，指定被显示的列
+一个 FROM 子句，指定表，该表包含 SELECT 子句中的指定列
+高级select语句结构:
+select [distinct] column | expression [alias] from table ;
+在语法中：
+语句	含义
+*	选择所有的列
+DISTINCT	禁止重复#distinct,明显的，关键字，取消重复行
+column | expression	选择指定的字段或表达式
+alias	给特定的列，起别名
+FROM table	指定包含列的表
+
+Navicat从SQL文件中导入数据:
+选择database--右键,excute执行SQL file---从SQL文件中导入数据
+
+Navicat编写和执行SQL语句:
+工具栏，新建new query, 选择connection和database--下方编写SQL语句
+执行sql语句时，可以run执行所有，或者鼠标选取部分，右键，执行特定SQL语句
+
+
+1.查询中的列选择
+选择所有列
+SELECT * FROM 表名;
+查询 departments 表中的所有数据。
+select * from departments;
+
+选择指定列
+SELECT [distinct] column FROM 表名;
+column为多列时，使用,分隔
+distinct	禁止重复
+查询 departments 表中所有department_name,location_id。
+select department_name,location_id from departments;
+Tips：sql语句中不区分大小写，一般推荐关键字使用大写表示
+
+查询 departments 表中所有department_name,location_id，禁止出现重复
+select distinct department_name,location_id from departments;
+Tips:
+distinct关键字只能出现在列名称前面，且只能出现一次，列为多个时，则将多个列的内容看做一个整体
+
+2.查询中算术表达式
+算术运算符: +,-,*,/
+运算符的优先级:
+*，/优先级高于+-
+相同级别的运算符，从左到右计算
+()内运算符的优先级更高
+语法:
+SELECT column| expression [alias] from 表名; 
+alias：给特定的列，起别名
+
+
+示例：
+计算 employees 表中的员工全年薪水加 100 以后的薪水是多少，并显示他们的员工ID与名字。
+describe employees;
+select employee_id,last_name,salary*12+100 from employees;
+
+计算 employees 表中的员工薪水加 100 以后的全年薪水是多少，并命名为salary_year，
+并显示他们的员工ID与名字。
+select employee_id,last_name,salary*12+100 salary_year from employees;
+
+3.查询中的null/空值
+MySQL中定义空值/Null值
+一行中的某个列缺少数据值，则该值默认为 null
+null表示一个未分配的、未知的，或不适用的值。
+null和 0 或者空格不同。 0 是一个数字，而空格是一个字符。
+
+算术表达式中的空值：
+包含空值/null的算术表达式，其结果也为空值/null
+
+示例：
+计算年薪包含佣金。
+select 12*salary*commission_pct from employees;
+
+
+4.查询中的别名和where条件
+Mysql中使用别名[as 关键字]
+使用列别名
+SELECT  列名 AS  列别名 FROM  表名 WHERE  条件;
+where 条件condition：
+条件中，通常有比较运算符，列名和常数组成，且=,表示比较
+mysql默认将列中所有值，代入到条件中，计算结果，如果结果为 true，则保留，
+最终返回满足条件的所有行，类似于python中filter(func,seq)高级函数
+
+MySQL中的比较运算符
+=,>,<,>=,<=
+<> 和  != /不等于
+
+
+示例：
+查询 employees 表将雇员 last_name 列定义别名为 name,且 employee_id要大于等于100
+select last_name as name from employees where employee_id>=100;
+
+使用表别名
+SELECT  表别名.列名 FROM  表名 as 表别名 WHERE  条件;
+示例：
+查询employees 表，为表定义别名为emp，将雇员 last_name 列定义别名为 name，且 employee_id要不小于100。
+select  emp.last_name as name from employees as emp where employee_id>=100;
+
+查询 departments 表中部门 ID 为 90 的部门名称与工作地点 ID。
+select department_name,location_id from departments where department_id=90;
+
+查询 employees 表中员工薪水不等于 5000 的员工的姓名与薪水。
+select last_name,salary from employees where salary<>5000;
+
+其他比较运算符
+使用BETWEEN条件
+BETWEEN：显示基于一个值范围的行。该范围包含一个下限和一个上限
+where 列名 between 下限 and 上限
+
+示例:
+查询 employees 表，薪水在 3000-8000 之间的雇员ID、名字与薪水
+select employee_id,last_name,salary from employees where salary between 3000 and 8000;
+
+使用IN条件
+IN: 显示基于一个值列表的行，该值列表格式为:(值1,值2,...)
+where 列名 in (值1,值2,...);
+示例:
+查询 employees 表，找出薪水是 5000,6000,8000 的雇员ID、名字与薪水。
+select employee_id,last_name,salary from employees where salary in (5000,6000,8000);
+
+使用LIKE条件
+LIKE：显示基于模式匹配的的行
+模式匹配中，%代表匹配零个或者多个字符，_代表匹配一个字符
+where 列名 like 匹配内容
+示例：
+查询 employees 中雇员名字第二个字母是 e 的雇员名字。
+select last_name from employees where last_name like "_e%";
+
+查询 employees 中雇员名字第一个字母是 a 的雇员名字和薪水。
+select last_name,salary from employees where last_name like 'a%';
+
+使用NULL条件
+IS Null：只显示空值的行
+IS NOT NULL：只显示非空值的行
+Tips：空值代表未指定的、未知的或者不适用的值，不能用 = 连接 ，因为 null 不能等于或不等于任何值。
+
+示例：
+找出 employees 表中那些没有佣金的雇员雇员ID、名字与佣金。
+select department_id,last_name,commission_pct from employees where commission_pct is null;
+
+找出 employees 表中那些有佣金的雇员ID、名字与佣金。
+select department_id,last_name,commission_pct from employees where commission_pct is not null;
+
+逻辑条件
+类似于python中逻辑运算符，在 WHERE 子句中，通常用来连接多个比较表达式。
+但条件的结果True时，则显示该行
+逻辑运算符为:and,or,not
+
+示例：
+查询 employees 表中雇员薪水是 8000 的并且名字中含有e 的雇员名字与薪水。
+select last_name,salary from employees where salary=8000 and last_name like '%e%';
+
+查询 employees 表中雇员名字中不包含 u 的雇员的名字与薪水
+select last_name,salary from employees where last_name not like '%e%';
+
+
+MySQL中的优先规则
+优先级从高到低为：
+算术运算符
+连字操作
+比较操作
+IS [NOT] NULL,LIKE,[NOT] IN
+[NOT] BETWEEN
+NOT 逻辑运算符
+AND 逻辑运算符
+OR  逻辑运算符
+Tips:()的优先级最高
+
+示例：
+select last_name,salary from employees where last_name not like '%e%' 
+or last_name not like '%f%' and salary>=15000;
+#存在两个条件：
+#第一个：lastname包含f,且薪水大于15000
+#第二个: lastname包含e
+
+select last_name,salary from employees where (last_name not like '%e%' 
+or last_name not like '%f%') and salary>=15000;
+#存在两个条件：
+#第一个：lastname包含f,或者latname包含e
+#第二个: 薪水大于15000
+
+5.使用 ORDER BY 排序
+ORDER BY: 指定表中行排序的规则，并返回行。
+order by 列名 asc #ascend 上升，升序排列，默认
+order by 列名 desc #descend 下降，降序排列
+order by 语句一般放到SQL 语句的最后，对表中最终的行处理结果进行排序。
+
+SELECT 语句的执行顺序如下：
+FROM 子句
+WHERE 子句
+SELECT 子句
+ORDER BY 子句
+
+示例：
+查询 employees 表中的所有雇员，显示他们的ID、名字与薪水，并按薪水升序排序。
+select employee_id,last_name,salary from employees order by salary asc; 
+
+查询 employees 表中的所有雇员，显示他们的ID与名字，并按雇员名字降序排序。
+select employee_id,last_name from employees order by last_name desc;
+
+使用别名排序
+#使用列别名
+查询 employees ,显示雇员ID，名字。计算雇员的年薪，年薪列别名为annual，并对该列进行升序排序
+select employee_id,last_name,salary*12 annual from employees order by annual asc;
+#使用表别名
+查询 employees ,显示雇员ID，名字。计算雇员的年薪，年薪列别名为annual，并对employee_id进行降序
+排序
+select employee_id,last_name,emp.salary*12 annual from employees as emp 
+order by emp.employee_id desc;
+
+多列排序
+order by 列表1 [asc],列表2 [asc],...
+列表的顺序就是排列的顺序，即先对列表1进行排序，然后再对列表2进行排序，依次类推
+Tips:order by 可以对不在select中定义的列，进行排序
+
+示例：
+查询 employees ,以升叙排序显示 DEPARTMENT_ID 列，同时以降序排序显示 SALARY 列。
+select department_id,salary from employees order by department_id asc,salary desc; 
+
+查询 employees ,显示DEPARTMENT_ID和SALARY列，以升叙排序last_name 列，同时以降序排序SALARY 列。
+select department_id,salary from employees order by last_name asc,salary desc; 
+
+
+sql语句的查询练习
+1.创建一个查询，显示收入超过 12,000 的雇员的名字和薪水。
+select 
+LAST_NAME,SALARY
+from employees
+WHERE SALARY > 12000;
+
+2.创建一个查询，显示雇员号为 176 的雇员的名字和部门号。
+SELECT
+LAST_NAME,DEPARTMENT_ID
+from employees
+where EMPLOYEE_ID = 176;
+
+3.显示所有薪水不在 5000 和 12000 之间的雇员的名字和薪水。
+select
+LAST_NAME,SALARY
+from employees
+where salary not BETWEEN 5000 and 12000;
+
+4.显示所有在部门 20 和 50 中的雇员的名字和部门号，并以名字按字母顺序排序。
+LAST_NAME,DEPARTMENT_ID
+FROM employees
+WHERE DEPARTMENT_ID IN (20,50)
+ORDER BY LAST_NAME asc;
+
+5.列出收入在 5,000 和 12,000 之间，并且在部门 20 或50 工作的雇员的名字和薪水。
+将列标题分别显示为 Employee 和 Monthly Salary
+SELECT
+LAST_NAME Employee,SALARY 'Monthly Salary'
+FROM employees
+WHERE SALARY BETWEEN 5000 and 12000
+AND
+DEPARTMENT_ID in(20,50);
+
+6.显示所有没有主管经理的雇员的名字和工作岗位。
+SELECT
+LAST_NAME,JOB_ID
+FROM employees
+WHERE MANAGER_ID is null;
+
+7.显示所有有佣金的雇员的名字、薪水和佣金。以薪水和佣金的降序排序数据。
+SELECT
+LAST_NAME,SALARY,COMMISSION_PCT
+from employees
+where COMMISSION_PCT is not NULL
+ORDER BY SALARY DESC , COMMISSION_PCT desc;
+
+8.显示所有名字中有一个 a 和一个 e 的雇员的名字。
+SELECT
+LAST_NAME
+from employees
+where LAST_NAME LIKE '%a%'
+AND
+LAST_NAME LIKE '%e%';
+
+9.显示所有工作岗位是销售代表（SA_REP）或者普通职员(ST_CLERK)，并且薪水不等于 2,500、3,500 
+或 7,000 的雇员的名字、工作岗位和薪水。
+SELECT
+LAST_NAME,JOB_ID,SALARY
+from employees
+WHERE
+JOB_ID in('SA_REP','ST_CLIERK')
+AND
+SALARY not IN(2500,3500,7000)
+
+
+&SQL中函数：
+SQL 函数有输入参数[0个或者多个]，并且总有一个返回值。
+SQL 函数可以执行的功能：
+执行数据计算
+修改单个数据项
+操纵输出并进行分组
+格式化显示的日期和数字
+转换列数据类型
+
+函数分类：
+1.单行函数
+单行函数仅对单个行进行运算，并且每行返回一个结果。
+语法:
+function_name [(arg1,arg2,...)]
+
+单行函数的应用范围：
+操纵数据项
+接收多个参数，并返回一个值
+作用于每一个行，返回每一行的结果
+可以修改数据类型
+可以嵌套
+接收的参数，可以是一个列[先遍历列中的每个行，再进行计算，最后返回一个列表，
+类似于python中map高级函数]，或者一个表达式
+
+2.多行函数
+多行函数把多个行作为一个组进行输入，并返回该组的结果，
+多行函数也被称为组函数
+function_name [(expr1,expr2,...)]
+
+
+
+sql函数按类型可分为：
+字符类函数
+数字类函数
+日期类函数
+转换类函数
+通用类函数
+
+sql函数的各类型详解：
+
+----字符类函数：分为大小写处理函数和字符处理函数两类
+
+大小写处理函数
+函数	描述	实例
+LOWER(s)|LCASE(s)	将字符串 s 转换为小写	
+将字符串 OLDLU转换为小写：
+SELECT LOWER("OLDLU"); -- oldlu
+UPPER(s)|UCASE(s)	将字符串s转换为大写	
+将字符串 oldlu转换为大写：
+SELECT UPPER("oldlu"); -- OLDLU
+
+示例：
+查询employees，显示雇员 Davies 的雇员号、姓名和部门号，将姓名转换为大写
+select employee_id,upper(last_name),department_id from employees where last_name='Davies';
+
+
+字符处理函数
+Tips:SQL中字符串的索引从1开始，到length(s)结束
+函数	描述	实例
+LENGTH(s)	返回字符串 s 的长度	
+返回字符串oldlu的字符数
+SELECT LENGTH("oldlu"); --5;
+
+CONCAT(s1,s2...sn)	字符串 s1,s2 等多个字符串合并为一个字符串	
+合并多个字符串
+SELECT CONCAT("sxt ", "teacher ", "oldlu"); --sxt teacher oldlu;
+
+LPAD(s1,len,s2)	左边填充，在字符串 s1 的开始处填充字符串 s2，使字符串长度达到 len	
+将字符串 x 填充到 oldlu字符串的开始处：
+SELECT LPAD('oldlu',8,'x'); -- xxxoldlu
+
+RPAD(s1,len,s2)	右填充,在字符串 s1 的结尾处添加字符串 s2，使字符串的长度达到 len	
+将字符串 xx填充到 oldlu字符串的结尾处：
+SELECT RPAD('oldlu',8,'x'); -- oldluxxx
+
+TRIM(s)	去掉字符串 s 开始和结尾处的空字符	
+去掉字符串 oldlu 的首尾空字符：
+SELECT TRIM(' oldlu ');--oldlu
+
+LTRIM(s)	左删除，去掉字符串 s 左边的空字符	
+去掉字符串 oldlu开始处的空字符：
+SELECT LTRIM(" oldlu") ;-- oldlu
+
+RTRIM(s)	右删除，去掉字符串 s 结尾处的空格	
+去掉字符串 oldlu 的末尾空格：SELECT RTRIM("oldlu "); -- oldlu
+
+REPLACE(s,s1,s2)	将字符串s中s1替换为s2
+将字符串 oldlu 中的字符 o 替换为字符 O：
+SELECT REPLACE('oldlu','o','O'); --Oldlu
+
+REVERSE(s)	将字符串s的顺序反过来	
+将字符串 abc 的顺序反过来：
+SELECT REVERSE('abc'); -- cba
+
+SUBSTR(s, start, length)	从字符串 s 的 start 位置截取长度为 length 的子字符串
+                            如果length不指定，则默认到字符串结尾
+从字符串 OLDLU中的第 2 个位置截取 3个 字符：
+SELECT SUBSTR("OLDLU", 2, 3); -- LDL
+
+SUBSTRING(s, start, length)	从字符串 s 的 start 位置截取长度为 length 的子字符串	
+从字符串 OLDLU中的第 2 个位置截取 3个 字符：
+SELECT SUBSTRING("OLDLU", 2, 3); --LDL
+
+INSTR(s,s1) 在字符串s中匹配字符串s1，并返回第一个匹配结果中，首个字符的索引index位置
+
+示例：
+查询employees，显示所有工作岗位名称从第 4 个字符位置开始，包含字符串 REP的雇员的ID信息，
+将雇员的姓和名连接显示在一起,重命名为Name，还显示雇员名的的长度，以及名字中字母 a 的位置。
+
+select employee_id,concat(last_name,first_name) Name,
+length(first_name),instr(first_name,'a') "Contains 'a'?" from employees 
+where substring(last_name,4) like '%REP%';
+
+-----数字函数
+单行函数：
+函数名	描述	实例
+ABS(x)	返回 x 的绝对值	
+返回 -1 的绝对值：
+SELECT ABS(-1) -- 返回1
+SIN(x)	求正弦值(参数是弧度)	
+SELECT SIN(RADIANS(30)) -- 0.5
+COS(x)	求余弦值(参数是弧度)	
+SELECT COS(2);
+TAN(x)	求正切值(参数是弧度)	
+SELECT TAN(1.75); -- -5.52037992250933
+COT(x)	求余切值(参数是弧度)	
+SELECT COT(6);
+ACOS(x)	求 x 的反余弦值(参数是弧度)	
+SELECT ACOS(0.25);
+ASIN(x)	求反正弦值(参数是弧度)	
+SELECT ASIN(0.25);
+ATAN(x)	求反正切值(参数是弧度)	
+SELECT ATAN(2.5);
+ATAN2(n, m)	求反正切值(参数是弧度)	
+SELECT ATAN2(-0.8, 2);
+CEIL(x)	返回大于或等于 x 的最小整数
+SELECT CEIL(1.5) -- 返回2
+CEILING(x)	返回大于或等于 x 的最小整数	
+SELECT CEILING(1.5); -- 返回2
+FLOOR(x)	返回小于或等于 x 的最大整数	
+小于或等于 1.5 的整数：
+SELECT FLOOR(1.5) -- 返回1
+DEGREES(x)	将弧度转换为角度	
+SELECT DEGREES(3.1415926535898) -- 180
+n DIV m	整除，n 为被除数，m 为除数	
+计算 10 除于 5：SELECT 10 DIV 5; -- 2
+EXP(x)	返回 e 的 x 次方	
+计算 e 的三次方：SELECT EXP(3) -- 20.085536923188
+GREATEST(expr1, expr2, expr3, ...)	返回列表中的最大值	
+返回以下数字列表中的最大值：
+SELECT GREATEST(3, 12, 34, 8, 25); -- 34
+返回以下字符串列表中的最大值：
+SELECT GREATEST("Google", "Runoob", "Apple"); -- Runoob
+LEAST(expr1, expr2, expr3, ...)	返回列表中的最小值	
+返回以下数字列表中的最小值：SELECT LEAST(3, 12, 34, 8, 25); -- 3
+返回以下字符串列表中的最小值：SELECT LEAST("Google", "Runoob", "Apple"); -- Apple
+LN	返回数字的自然对数，以 e 为底。	
+返回 2 的自然对数：SELECT LN(2); -- 0.6931471805599453
+LOG(x) 或 LOG(base, x)	返回自然对数(以 e 为底的对数)，如果带有 base 参数，则 base 为指定带底数。	SELECT LOG(20.085536923188) -- 3 SELECT LOG(2, 4); -- 2
+LOG10(x)	返回以 10 为底的对数	
+SELECT LOG10(100) -- 2
+LOG2(x)	返回以 2 为底的对数	返回以 2 为底 6 的对数：
+SELECT LOG2(6); -- 2.584962500721156
+MOD(x,y)	返回 x 除以 y 以后的余数	5 除于 2 的余数：
+SELECT MOD(5,2) -- 1
+PI()	返回圆周率(3.141593）	
+SELECT PI() --3.141593
+POW(x,y)	返回 x 的 y 次方	
+2 的 3 次方：
+SELECT POW(2,3) -- 8
+POWER(x,y)	返回 x 的 y 次方	
+2 的 3 次方：SELECT POWER(2,3) -- 8
+RADIANS(x)	将角度转换为弧度	
+180 度转换为弧度：
+SELECT RADIANS(180) -- 3.1415926535898
+RAND()	返回 0 到 1 的随机数	
+SELECT RAND() --0.93099315644334
+ROUND(x)	四舍五入，返回离 x 最近的整数	
+SELECT ROUND(1.23456) --1
+SIGN(x)	返回 x 的符号，x 
+是负数、0、正数分别返回 -1、0 和 1	
+SELECT SIGN(-10) -- (-1)
+SQRT(x)	返回x的平方根	25 的平方根：
+SELECT SQRT(25) -- 5
+TRUNCATE(x,y)	返回数值 x 保留到小数点后 y 位的值（与 ROUND 最大的区别是不会进行四舍五入）	SELECT TRUNCATE(1.23456,3)
+
+多行函数：
+函数名	描述	实例
+AVG(expression)	返回一个表达式的平均值，expression 是一个字段
+avg 为一个多行函数，将多行作为一个组，进行输入，并返回该组的值
+返回 Products 表中Price 字段中所有行的平均值：
+SELECT AVG(Price) AS AveragePrice FROM Products;
+COUNT(expression)	返回查询的记录总数，expression 参数是一个字段或者 * 号	
+count为一个多行函数，将多行作为一个组，进行输入，并返回该组的值
+统计 Products 表中 products 字段所有行的行数
+SELECT COUNT(ProductID) AS NumberOfProducts FROM Products;
+MAX(expression)	返回字段 expression 中的最大值，多行函数	
+返回数据表 Products 中字段 Price 的最大值：
+SELECT MAX(Price) AS LargestPrice FROM Products;
+MIN(expression)	返回字段 expression 中的最小值，多行函数	
+返回数据表 Products 中字段 Price 的最小值：
+SELECT MIN(Price) AS MinPrice FROM Products;
+SUM(expression)	返回指定字段的总和	多行函数
+计算 OrderDetails 表中字段 Quantity 的总和：
+SELECT SUM(Quantity) AS TotalItemsOrdered FROM OrderDetails;
+
+具体用法：
+ROUND(column|expression, n) 函数
+ROUND 函数四舍五入列、表达式或者 n 位小数的值。如果第二个参数是 0 或者缺少，
+值被四舍五入为整数。如果第二个参数是 2值被四舍五入为两位小数。
+如果第二个参数是–2，值被四舍五入到小数点左边两位。
+示例：
+SELECT ROUND(45.923,2), ROUND(45.923,0),ROUND(45.923,-1);
+结果依次为：45.92,46,50
+
+使用MOD(m,n) 函数
+MOD 函数找出m 除以n的余数。
+示例：
+查询employees，显示 所有job_id是SA_REP的雇员的名字，薪水以及薪水被5000除后的余数。
+select last_name,salary,mod(salary,5000) from employees where job_id='SA_REP';
+
+-----日期函数
+在MySQL中允许直接使用字符串表示日期，但是要求字符串的日期格式必须为：
+‘YYYY-MM-DD HH:MI:SS’ 或者‘YYYY/MM/DD HH:MI:SS’;
+
+函数名	描述	实例
+单行函数:注意:sql中没有datetime函数
+CURDATE()	返回当前日期	SELECT CURDATE(); -> 2018-09-19
+CURTIME()	返回当前时间	SELECT CURTIME(); -> 19:59:02
+CURRENT_DATE()	返回当前日期	SELECT CURRENT_DATE(); -> 2018-09-19
+CURRENT_TIME()	返回当前时间	SELECT CURRENT_TIME(); -> 19:59:02
+DATE()	从日期或日期的字符串表达式中提取日期值	
+SELECT DATE("2017-06-15"); -> 2017-06-15
+DATEDIFF(d1,d2)	计算日期 d1->d2 之间相隔的天数	
+SELECT DATEDIFF('2001-01-01','2001-02-02') -> -32
+DAY(d)	返回日期或日期的字符串表达式d中日期部分	SELECT DAY("2017-06-15"); -> 15
+DAYNAME(d)	返回日期 d 是星期几，如 Monday,Tuesday	
+SELECT DAYNAME('2011-11-11 11:11:11') ->Friday
+DAYOFMONTH(d)	计算日期 d 是本月的第几天	SELECT DAYOFMONTH('2011-11-11 11:11:11') ->11
+DAYOFWEEK(d)	日期 d 是星期几，1 星期日，2 星期一，以此类推	
+SELECT DAYOFWEEK('2011-11-11 11:11:11') ->6
+WEEK(d)	计算日期 d 是本年的第几个星期，范围是 0 到 53	
+SELECT WEEK('2011-11-11 11:11:11') -> 45
+WEEKDAY(d)	日期 d 是星期几，0 表示星期一，1 表示星期二	
+SELECT WEEKDAY("2017-06-15"); -> 3
+WEEKOFYEAR(d)	计算日期 d 是本年的第几个星期，范围是 0 到 53	
+SELECT WEEKOFYEAR('2011-11-11 11:11:11') -> 45
+YEAR(d)	返回年份	SELECT YEAR("2017-06-15"); -> 2017
+DAYOFYEAR(d)	计算日期 d 是本年的第几天	
+SELECT DAYOFYEAR('2011-11-11 11:11:11') ->315
+HOUR(t)	返回 t 中的小时值	SELECT HOUR('1:2:3') -> 1
+LAST_DAY(d)	返回给给定日期的那一月份的最后一天	
+SELECT LAST_DAY("2017-06-20"); -> 2017-06-30
+MONTHNAME(d)	返回日期当中的月份名称，如 
+November	SELECT MONTHNAME('2011-11-11 11:11:11') -> November
+MONTH(d)	返回日期d中的月份值，1 到 12	SELECT MONTH('2011-11-11 11:11:11') ->11
+NOW()	返回当前日期和时间	SELECT NOW() -> 2018-09-19 20:57:43
+SECOND(t)	返回 t 中的秒钟值	SELECT SECOND('1:2:3') -> 3
+SYSDATE()	返回当前日期和时间	SELECT SYSDATE() -> 2018-09-19 20:57:43
+TIMEDIFF(time1, time2)	计算时间差值	SELECT TIMEDIFF("13:10:11", "13:10:10"); -> 00:00:01
+TO_DAYS(d)	计算特定日期(0000-00-00 00:00:00) 距离d 0000 年 1 月 1 日的天数	
+SELECT TO_DAYS('0001-01-01 01:01:01') -> 366
+
+使用方法：
+示例：
+向 employees 表中添加一条数据，雇员ID：300，名字：kevin ，email：kevin@sxt.cn ，
+入职时间：2049-5-1 8:30:30，工作部门：‘IT_PROG’。
+insert into employees(EMPLOYEE_ID,last_name,email,HIRE_DATE,JOB_ID) 
+values(300,'kevin','kevin@sxt.cn','2049-5-1 8:30:30','IT_PROG');
+
+示例：
+显示所有在部门 90 中的雇员的名字和从业的周数。雇员的总工作时间以周计算，
+用当前日期 (SYSDATE) 减去雇员的受顾日期，再除以 7。
+select last_name,DATEDIFF(sysdate(),hire_date) div 7 as weeks 
+from employees where department_id=90;
+
+----转换类函数
+转化类函数分为：隐式数据类型转换和显式数据类型转换
+
+隐式数据类型转换：是指MySQL服务器能够自动地进行类型转换。
+如：Mysql将符合特定格式的字符串自动转换为日期时间类型。
+MySQL中日期时间格式的字符串为：‘YYYY-MM-DD HH:MI:SS’ 或 ‘YYYY/MM/DD HH:MI:SS’;
+
+显示数据类型转换：是指需要依赖转换函数来完成相关类型的转换。
+如：
+DATE_FORMAT(date,format) 将日期转换成字符串;
+STR_TO_DATE(str,format) 将字符串转换成日期;
+format中常用格式：
+%Y:年，4位
+%y:年，2位
+%M:月，月名，英文
+%m：月，数值(00-12)
+%d:天，数值（00-31）
+%D：天，天名，英文
+%H：小时（00-23）
+%h：小时（01-12）
+%i:分钟(00-59)
+%T:时间，24小时制（hh:ii:ss）
+
+使用方法：
+示例：
+向 employees 表中添加一条数据，雇员ID：400，名字：oldlu ，email：oldlu@sxt.cn ，
+入职时间：2049 年 5 月 5 日，job_id：‘IT_PROG’。
+insert into employees(employee_id,last_name,email,hire_date,job_id) 
+values(400,'oldlu','oldlu@sxt.cn',STR_TO_DATE('2049 年 5 月 5 日',"%Y 年 %m 月 %d 日"),
+'IT_PROG');
+
+示例：
+查询 employees 表中雇员名字为 King 的雇员的入职日期，要求显示格式为 yyyy 年 MM 月 dd 日。
+select DATE_FORMAT(hire_date,'%Y年 %m月 %d日') from employees where last_name='king';
+Tips：Mysql储存的数据为日期时间格式数据
+
+----通用函数
+函数名	描述	实例
+IF(expr,v1,v2)	如果表达式 expr 成立，返回结果 v1；否则，返回结果 v2。
+SELECT IF(1 > 0,'正确','错误') ->正确
+Tips:表达式的结果，为非空，非0，mysql也当做TRUE处理，类似于python中条件判断语句的判断机制
+IFNULL(v1,v2)	如果 v1 的值不为 NULL，则返回 v1，否则返回 v2。	
+SELECT IFNULL(null,'Hello Word') ->Hello Word
+ISNULL(expression)	判断表达式是否为 NULL	
+SELECT ISNULL(NULL); ->1
+Tips:与python类似，True底层为1，False底层为0
+NULLIF(expr1, expr2)	比较两个参数是否相同，如果参数 expr1 与 expr2 相等 返回 NULL，
+否则返回 expr1	SELECT NULLIF(25, 25); -> null
+COALESCE(expr1, expr2, ...., expr_n)	返回参数中的第一个非空表达式（从左向右）
+SELECT COALESCE(NULL, NULL, NULL, 'bjsxt.com', NULL, 'google.com'); -> bjsxt.com
+CASE expression WHEN condition1 THEN result1 
+WHEN condition2 THEN result2 ... ELSE result END#case..when..else多选择语句	
+CASE 表示函数开始，expression 为表达式，END 表示函数结束。如果 expression=condition1 成立，
+则返回 result1, 如果expression=condition2 成立，则返回 result2，当全部不成立则返回 result。
+当有一个条件成立之后，后面的语句就跳过
+Tips：CASE适合一个表达式，具有不同值的情况
+SELECT CASE last_name WHEN 'oldlu' THEN 'OLDLU' WHEN 'admin' THEN 'ADMIN' ELSE 'kevin' END;
+
+
+示例：
+查询employees，显示部门编号是50或者80的员工信息，包含他们的名字、薪水、佣金。
+在income列中，如果有佣金则显示‘SAL+COMM’，无佣金则显示'SAL'。
+
+select last_name,salary,commission_pct,IF(ISNULL(commission_pct),'SAL','SAL+COMM') income
+from employees where department_id in (50,80);
+
+示例：
+查询employees，计算雇员的年报酬，你需要用 12 乘以月薪，再加上它的佣金 (等于年薪乘以佣金百分比)
+select last_name, salary,ifnull(commission_pct, 0),
+(salary*12) +(salary*12*IFNULL(commission_pct, 0)) income from employees;
+
+示例：
+查询员工表，显示他们的名字、名字的长度该列名为expr1，姓氏、姓氏的长度该列名为expr2。在result列中，
+如果名字与姓氏的长度相同则显示空，如果不相同则显示名字长度。
+select last_name,length(last_name) "expr1",first_name,length(first_name) "expr2",
+nullif(length(last_name),length(first_name)) result
+from employees;
+
+示例：
+查询员工表，显示他们的名字，如果 COMMISSION_PCT 值是非空，显示它。如果COMMISSION_PCT 值是空，
+则显示 SALARY 。如果 COMMISSION_PCT 和SALARY 值都是空，那么显示 10。在结果中对佣金列升序排序。
+select last_name,COALESCE(commission_pct,salary,10)
+from employees order by commission_pct asc;
+
+示例：
+查询员工表，如果 JOB_ID 是 IT_PROG，薪水增加 10%；
+如果 JOB_ID 是 ST_CLERK，薪水增加 15%；
+如果 JOB_ID 是 SA_REP，薪水增加 20%。对于所有其他的工作角色，不增加薪水。
+select last_name, job_id, salary,
+    case job_id when 'IT_PROG' then salary*1.1 when 'ST_CLERK' then salary*1.15
+        when 'SA_REP' then salary*1.2 
+    else salary end "REVISED_SALARY"
+from employees;
+
+----SQL中函数的练习
+
+1.显示受雇日期在 1998 年 2 月 20 日 和 2005 年 5 月 1 日 之间的雇员的名字、岗位
+和受雇日期。按受雇日期顺序排序查询结果。
+Tips：mysql中默认日期时间类型数据为连续型数据
+select last_name,JOB_ID,hire_date
+from employees
+where hire_date between STR_TO_DATE('1998 年 2 月 20 日','%Y年 %m月 %d日') AND
+STR_TO_DATE('2005 年 5 月 1 日','%Y年 %m月 %d日')
+order by hire_date asc;
+
+
+2.显示每一个在 2002 年受雇的雇员的名字和受雇日期。
+
+select 
+LAST_NAME,HIRE_DATE
+FROM employees
+where HIRE_DATE like '2002%'
+3.对每一个雇员，显示 employee number、last_name、salary 和 salary 增加 15%，
+
+并且表示成整数，列标签显示为 New Salary。
+
+SELECT
+EMPLOYEE_ID,LAST_NAME,SALARY,
+ROUND(SALARY *1.15,0)
+FROM employees
+4.写一个查询，显示名字的长度，对所有名字开始字母是 J、A 或 M 的雇员。用雇员的 last
+
+name排序结果。
+
+SELECT
+LAST_NAME,
+LENGTH(LAST_NAME)
+FROM employees
+WHERE LAST_NAME LIKE 'J%'
+OR
+LAST_NAME LIKE 'A%'
+OR
+LAST_NAME LIKE 'M%'
+ORDER BY LAST_NAME;
+5.创建一个查询显示所有雇员的 last name 和 salary。将薪水格式化为 15 个字符长度，用 $左填充 。
+
+SELECT
+LAST_NAME,LPAD(SALARY,15,'$')
+FROM employees;
+6.创建一个查询显示雇员的 last names 和 commission (佣金) 比率。如果雇员没有佣金，显示 “No Commission”，列标签 COMM。
+
+SELECT
+LAST_NAME,IFNULL(COMMISSION_PCT,'No Commission') COMM
+FROM employees
+7.写一个查询，按照下面的数据显示所有雇员的基于 JOB_ID 列值的级别。
+Tips:级别为新创建的列
+工作	级别
+AD_PRES	A
+ST_MAN	B
+IT_PROG	C
+SA_REP	D
+ST_CLERK	E
+不在上面的	0
+
+select job_id,case job_id when '"AD_PRES' then "A"
+    when "ST_MAN" then 'B'
+    when "IT_PROG" then  'C'
+    when "SA_REP" then  'D'
+    when "ST_CLERK" then  'E'
+    else 0 end '级别'
+from employees
+order by job_id asc;
+
+
+&多表查询操作
+多表查询：查询的结果集，来源于多张表
+笛卡尔乘积 ：进行多表查询时，以两个子表为例，行为两个子表的所有行相乘，列为两个表中所有列的拼接，
+组成结果表，数据量就增大，不利于后续sql操作。
+多表查询分类：mysql数据库支持sql92，也支持sql99标准[常用]
+sql92标准：内连接(等值连接、非等值连接、自连接)。
+sql99标准：内连接、外连接(左外、右外、全外(MySQL不支持全外连接))、交叉连接。
+
+sql92标准：内连接(等值连接 、非等值连接 、 自连接)。
+----SQL99中的等值连接
+等值连接：连接只发生在where连接条件中指定的列上
+使用等于 (=) 的操作符获得关系。
+使用等值连接，基于连接条件所指定的列，选择满足查询条件的行数据，进行两个表的拼接，形成组合表
+两个表拼接后，如果有重复的列名，则自动在重复的列名后加(n)后缀
+语法：
+select column | expr from 表1 表别名1,表2 表别名2,表3 别名3
+where 表别名1.列名=表别名2.列名 and 表别名2.列名=表别名3.列名
+Tips：
+多表等值连接的结果为多表的交集部分；
+n表连接，至少需要n-1个连接条件；
+多表不分主次，没有顺序要求；
+一般为表起别名，提高阅读性和性能；
+可以搭配排序、分组、筛选….等子句使用；
+等值连接也被称为简单连接 (simple join) 或内连接 (inner join)。
+
+示例：
+查询雇员 King 所在的部门名称。
+select  d.department_name
+from employees e,departments d 
+where  e.dept_id = d.department_id and e.last_name = 'King';
+
+显示每个雇员的 last name、departmentname 和 city。
+SELECT e.last_name, d.department_name, l.city 
+FROM employees e, departments d, locations l 
+WHERE e.department_id = d.department_id 
+AND d.location_id = l.location_id;
+
+----SQL99中的非等值连接
+非等值连接：连接只发生在where连接条件中指定的列上，连接使用的是值范围的判断方式
+使用不同于等于 (=) 的操作符获得关系。
+使用非等值连接，基于连接条件中一个列的值是在否在另外两个列所定义的值范围内，进行两个表的拼接，
+形成组合表
+两个表拼接后，如果有重复的列名，则自动在重复的列名后加(n)后缀
+语法：
+select column | expr from 表1 表别名1,表2 表别名2
+where 表别名1.列名1 between 表别名2.列名2.
+
+示例：
+创建 job_grades 表，包含 lowest_sal ，highest_sal ，grade_level。
+create table job_grades(lowest_sal int,highest_sal int ,grade_level varchar(30));
+插入数据
+1000 2999 A 2000 4999 B 5000 7999 C 8000 12000 D
+insert into job_grades values(1000,2999,'A');
+insert into job_grades values(2000,4999,'B');
+insert into job_grades values(5000,7999,'C');
+insert into job_grades values(8000,12000,'D');
+
+查询所有雇员的薪水级别。
+select e.last_name,j.grade_level 
+from employees e ,job_grades j 
+where e.salary between j.lowest_sal and j.highest_sal;
+
+----SQL92中的自连接
+自连接：一个表和它自身，进行连接，连接只发生在where连接条件中指定的列上
+使用自连接，会基于连接条件所指定的列，选择满足查询条件的行数据，进行两个表的拼接，形成组合表
+相同的列名，会加(n)后缀，来避免重复
+语法：
+语法：
+select column | expr from 表1 表别名1,表1 表别名2
+where 表别名1.列名1=表别名2.列名2
+
+示例：
+查询每个雇员的经理的名字以及雇员的名字，雇员名字列别名为W，经理列别名为M。
+SELECT worker.LAST_NAME W,manager.LAST_NAME M
+from employees worker,employees manager
+where worker.MANAGER_ID = manager.EMPLOYEE_ID;
+
+sql99标准：交叉连接、自然连接、内连接、外连接
+----SQL99中的交叉连接(CROSS JOIN)
+交叉连接：等价于笛卡尔乘积
+使用交叉连接，行为两个子表的所有行相乘，列为两个表中所有列的拼接，组成结果表，
+相同的列名，会加(n)后缀，来避免重复
+语法：
+select column | expr
+from 表1 cross join 表2
+
+示例：
+使用交叉连接查询 employees 表与 departments 表。
+select * from employees cross join departments;
+
+
+----SQL99中的自然连接(NATURAL JOIN)
+连接只能发生在两个表中有相同名字和数据类型的列上。如果列有相同的名字，但
+数据类型不同，NATURAL JOIN 语法会引起错误。
+使用自然连接，基于相同名称和数据类型的列，选择满足查询条件的行数据，进行两个表的拼接，组成结果表
+语法：
+select column | expr
+from 表1 natural join 表2
+自然连接对于相同名字和数据类型的列，会使用等值连接的方式连接他们，连接条件的关系为and
+自然连接也可以被写为等值连接(sql92标准)：
+SELECT d.department_id, d.department_name,
+d.location_id , l.city
+FROM
+departments d , locations l
+WHERE
+d.location_id = l.location_id
+AND 
+d.last_name = l.last_name;
+
+示例：
+使用自然连接查询所有有部门的雇员的名字以及部门名称。
+select e.last_name,d.department_name from employees e natural join departments d;
+或者
+select e.last_name,d.department_name from employees e,departments d 
+where e.location_id=d.location_id;
+
+----SQL99中的内连接(INNER JOIN)
+语法：
+SELECT 查询列表 FROM 表1 别名 [INNER] JOIN 连接表 ON 连接条件 where 条件;
+用ON子句指定连接条件:
+ON 连接条件
+ON子句指定更多的连接条件:
+ON 连接条件1 [inner] join 表2 on 连接条件2；
+解析：
+连接只能发生在on指定的连接条件中。
+使用内连接时，基于连接条件所指定列，选择满足查询条件的行数据，进行两个表的拼接，组成结果表
+Tips:
+内连接为指定列间元素的交集
+两个表拼接后，如果有重复的列名，则自动在重复的列名后加(n)后缀
+
+示例:
+查询雇员名字为 Fox 的雇员 ID ，薪水与部门名称。
+select e.employee_id,e.salary,d.department_name 
+from employees e 
+inner JOIN departments d 
+on e.department_id = d.department_id 
+where e.last_name = 'Fox';
+
+----SQL99中外连接查询(OUTER JOIN)
+解析：外连接，可以帮助我们查询匹配的结果集，也可以查询不匹配的结果集
+连接只能发生在on连接条件中。
+使用外连接时，基于连接条件所指定列，
+如果为左外连接，则选择列间元素的交集和左表列中不匹配的元素，进行两个表的拼接
+[或者 返回满足查询条件的数据和左表中不匹配查询条件的数据]
+如果为右外连接，则选择列间元素的交集和右表列中不匹配的元素，进行两个表的拼接
+[或者 返回满足查询条件的数据和右表中不匹配查询条件的数据]
+如果为全外连接，则选择列间元素的交集，左表列中不匹配的元素和右表列中不匹配的元素，进行两个表的拼接
+[或者 返回满足查询条件的数据和两表中不匹配查询条件的数据]
+
+孤儿数据(Orphan Data)
+孤儿数据是在外连接中，不匹配查询条件的数据。
+左外连接==孤儿数据+左表列中匹配的数据==取出左表列中所有元素
+
+左外连接：
+语法：
+select column|expression
+from 表1 表别名1
+left OUTER join 表2 表别名2
+on 表别名1.列1=表别名2.列2;
+Tips:左外连接，等价于取出连接条件中，左表列中所有元素
+
+示例：
+查询所有雇员的名字以及他们的部门名称，包含那些没有部门的雇员。
+select e.last_name,d.department_name 
+from employees e 
+LEFT OUTER JOIN departments d 
+on e.department_id = d.department_id;
+
+右外连接:
+语法：
+select column|expression
+from 表1 表别名1
+right OUTER join 表2 表别名2
+on 表别名1.列1=表别名2.列2;
+Tips:右外连接，等价于取出连接条件中，右表列中所有元素
+
+示例：
+查询所有雇员的名字以及他们的部门名称，包含那些没有雇员的部门。
+select e.last_name,d.department_name 
+from employees e 
+right OUTER JOIN departments d 
+on e.department_id = d.department_id;
+
+MySQL不支持全外连接(FULL OUTER JOIN)，但可以使用特定语句union来实现
+全外连接：除了返回满足查询条件的数据之外，还会返回两个表中不匹配查询条件的数据
+UNION: 进行两个查询结果集的合并，并自动剔除合并后的重复数据。
+UNION ALL: 进行两个查询结果集的合并，然后返回。最终结果集中，可能有重复的数据。
+
+语法结构
+(SELECT  投影列 FROM 表名 LEFT OUTER JOIN  表名 ON  连接条件) 
+UNION 
+(SELECT  投影列 FROM 表名 RIGHT OUTER JOIN  表名 ON  连接条件)
+
+示例：
+查询所有雇员的名字以及他们的部门名称，包含那些没有雇员的部门以及没有部门的雇员，
+并剔除重复的数据。
+(
+select e.last_name,d.department_name
+from employees e 
+left outer join departments d 
+on e.department_id=d.department_id
+)
+UNION
+(
+select e.last_name,d.department_name
+from employees e 
+left outer join departments d 
+on e.department_id=d.department_id    
+)
+
+多表连接查询练习:
+练习
+1.写一个查询显示所有雇员的 last name、department id、and department name。
+
+如果使用sql92语句，则
+SELECT e.LAST_NAME,e.DEPARTMENT_ID,d.DEPARTMENT_NAME
+FROM employees e,departments d
+WHERE e.DEPARTMENT_ID = d.DEPARTMENT_ID;
+
+如果使用sql99语句，则：
+select e.last_name,e.department_id,d.department_name
+from employees e 
+inner join department d 
+on e.department_id=d.department_id
+
+2.写一个查询显示那些工作在 Toronto 
+的所有雇员的 last name、job、department number 和 department name。
+select e.last_name,e.job_id 'job',e.department_id 'department number',d.department_name
+from employees e 
+inner join departments d 
+on e.department_id=d.department_id
+inner join locations l 
+on d.location_id=l.location_id
+where l.city='Toronto';
+
+3.使用sql92书写，写一个查询显示所有有佣金的，且last names 中有一个小写 a的雇员的 
+last name、department name、location ID 和城市
+select 
+from employees e,departments d,locations l
+WHERE e.DEPARTMENT_ID = d.DEPARTMENT_ID
+and d.LOCATION_ID = l.LOCATION_ID
+and e.last_name like '%a%'
+and e.commission_pct is not null
+
+
+&聚合函数
+
+单行函数仅对单个行进行运算，并且每行返回一个结果。
+语法:
+function_name [(arg1,arg2,...)]
+
+聚合函数也称之为多行函数，组函数或分组函数：把多个行作为一个组进行输入，并返回该组的结果，
+语法：
+function_name [(expr1,expr2,...)]
+
+
+语法：
+select column | expr, function_name( [distinct] expr1,expr2)
+from 表
+where 条件condition
+group by 列名
+order by 列名 asc;
+Tips：
+group by #分组
+order by #排序操作，放在mysql执行语句的末尾，表示对最终表中行按照select列进行排序
+DISTINCT 使得函数只考虑不重复的值；
+所有聚合函数忽略空值。如果想用一个值代替空值，用 IFNULL 或 COALESCE 函数。
+
+常见的聚合函数：
+以数字函数中多行函数为例：
+函数名	描述	实例
+AVG(expression)	  返回一个表达式的平均值，expression 是一个字段/列	
+返回 Products 表中Price 字段的平均值，即把该列的所有行作为一个组输入，并返回该组的结果：
+SELECT AVG(Price) AS AveragePrice FROM Products;
+
+COUNT 函数有三种格式：	
+#COUNT(*)，返回以一个组内的所有列的总行数，包括重复行，包括有空值列的行。常与group by()结合使用
+#COUNT(expr)：不考虑列中的空值，统计满足expr表达式的列的总行数
+#COUNT(DISTINCT expr)：不考虑列中的空值和重复值，统计满足expr表达式的列的总行数。
+MAX(expression)	返回字段 expression 中的最大值	
+返回数据表 Products 中字段 Price 的最大值：
+SELECT MAX(Price) AS LargestPrice FROM Products;
+
+MIN(expression)	返回字段 expression 中的最小值	
+返回数据表 Products 中字段 Price 的最小值：
+SELECT MIN(Price) AS MinPrice FROM Products;
+
+SUM(expression)	返回指定字段的总和	
+计算 OrderDetails 表中字段 Quantity 的总和：
+SELECT SUM(Quantity) AS TotalItemsOrdered FROM OrderDetail
+
+
+示例：
+计算员工表中工作编号含有REP的工作岗位的平均薪水与薪水总和。
+select avg(e.salary),sum(e.salary)
+from employees e 
+where e.job_id like '%REP%'
+
+查询员工表中入职时间最短与最长的员工，并显示他们的入职时间。
+#在mysql中，日期数据是连续型数据
+SELECT MIN(hire_date), MAX(hire_date) FROM employees;
+
+显示员工表中部门编号是80中有佣金的雇员人数
+select count(e.commission_pct) 
+from employees e 
+where e.department_id=80
+and e.commission_pct is not null;
+
+显示员工表中的部门数
+select count(distinct e.department_id) 
+from employees e
+
+在组函数中使用 IFNULL 函数
+SELECT AVG(IFNULL(commission_pct, 0)) FROM employees;
+
+&Mysql中数据分组
+---group by 关键字
+没有进行数据分组前，所有聚合函数默认处理一个列的所有行，并返回一个组结果
+。如果需要对表中的行进行分组，即一个表拆分为多个小表，单独计算组内的行，
+则需要使用group by关键字
+注意：
+1.order by排序操作，放在mysql执行语句的末尾，表示对最终表中行按照select列进行排序
+2.group by通过列对表中行进行分组，等价于拆分整个表为多个小表
+
+数据分组(GROUP BY)
+语法：
+select column | group_fuction(column)
+from table
+[where condition]
+[group by group_by_expression]
+[order by column]
+原则：
+where的执行，在group by之前，即可以group by在划分行成组之前，使用where进行条件过滤
+group by 子句中，必须包含列
+select语句执行过程：
+FROM 子句指定要访问的表----WHERE 子句指定满足特定条件后，要返回的行----
+---group by子句指定表中的行怎样被分组-----SELECT 子句指定要返回的列，要执行表达式或者sql函数
+----order by 对最终表中行按照select列进行排序
+Tips：
+group by分组后，将整个表拆分为多个小表，select 语句和order by语句要结合group by分组后的
+结果进行使用，并且只能使用依赖组内列的聚合函数或者分组的参考列，才能将多个子表的结果整合
+到一个表中。即符合sql_mode=only_full_group_by要求。
+group by 后接多个参考列时，大表只拆分成多个小表，小表不继续拆分，只进行组内继续分组
+
+示例：
+计算每个部门的员工总数：
+SELECT DEPARTMENT_ID, COUNT(*) 
+FROM employees GROUP BY DEPARTMENT_ID;
+#COUNT 函数有三种格式：	
+#COUNT(*)，返回以一个组内的所有列的总行数，包括重复行，包括有空值列的行。常与group by()结合使用
+#COUNT(expr)：不考虑列中的空值，统计满足expr表达式的列的总行数
+#COUNT(DISTINCT expr)：不考虑列中的空值和重复值，统计满足expr表达式的列的总行数。
+
+Tip:
+执行SELECT DEPARTMENT_ID, COUNT(*) FROM employees语句会报错，原因：
+DEPARTMENT_ID为单行函数，多个值，count(*)聚合函数，单个值，无法组合
+count()聚合函数，通常与group by组合使用
+
+
+-----在多列上使用分组
+GROUP BY子句中的列的顺序确定结果的默认排序顺序。使用第一列进行表中行的分组后，再使用第二列
+进行组内行的分组，依次类推。与order by 多列排序类似
+
+计算每个部门的不同工作岗位的员工总数。
+select e.department_id,e.job_id,count(*)
+from employees e
+group by e.department_id,e.job_id;
+
+----约束分组结果(HAVING)
+使用group by通过列对表中行进行分组，等价于拆分整个表为多个小表，HAVING 子句是组内的行
+进行过滤,即约束分组结果
+注意:
+1.WHERE 子句用来约束要显示的行，HAVING 子句用来约束组内要显示的行。
+2.group by 必须在where 后面，having 必须在group by 后面
+
+语法：
+select column | group_fuction(column)
+from table
+[where condition]
+[group by group_by_expression]
+[having group_condition]
+[order by column]
+
+示例：
+
+显示那些合计薪水超过 13,000 的每个工作岗位的合计薪水。
+排除那些JOB_ID中含有REP的工作岗位，并且用合计月薪排序列表
+select e.job_id,sum(e.salary)
+from employees e 
+where e.job_id not like '%REP%'
+group by e.job_id
+having sum(salary)>13000
+order by sum(salary);
+Tips:"各个",多代表group by分组，其后的限制条件，多代表having组内约束，
+显示那些列或者统计函数，多代表select选择列或者执行sql函数
+
+
+&聚合函数与数据分组练习
+1.显示各个部门中，除了JOB_ID中含有REP的所有雇员的最高、最低、合计和平均薪水，列标签分别为：Max、Min、Sum 和 Avg。
+四舍五入结果为最近的整数。
+SELECT ROUND(MAX(e.SALARY)) max,ROUND(MIN(e.SALARY)) min,
+ROUND(SUM(e.SALARY)) sum,ROUND(AVG(e.SALARY)) avg
+FROM employees e
+group by e.department_id
+having e.job_id not like '%REP%';
+
+2.显示经理号和经理付给雇员的最低薪水。排除那些经理未知的人。排除最低薪水小于等于 $6,000 的组。
+按薪水降序排序输出。
+SELECT e.MANAGER_ID,MIN(e.SALARY)
+FROM employees e
+WHERE e.MANAGER_ID is not null
+GROUP BY e.MANAGER_ID 
+HAVING min(e.SALARY) > 6000
+ORDER BY min(e.SALARY) desc;
+#如果使用order by e.salary desc;或者SELECT e.last_name,MIN(e.SALARY)则报错
+
+select语句执行过程：
+FROM 子句指定要访问的表----WHERE 子句指定满足特定条件后，要返回的行----
+---group by子句指定表中的行怎样被分组-----SELECT 子句指定要返回的列，要执行表达式或者sql函数
+----order by 对最终表中行按照select列进行排序
+Tips：
+group by分组后，将整个表拆分为多个小表，select 语句和order by语句要结合group by分组后的
+结果进行使用，并且只能使用依赖组内列的聚合函数或者分组的参考列，才能将多个子表的结果整合
+到一个表中。即符合sql_mode=only_full_group_by要求。
+group by 后接多个参考列时，大表只拆分成多个小表，小表不继续拆分，只进行组内继续分组
+
+3.写一个查询显示每个部门的名字、地点、人数和部门中所有雇员的平均薪水。四舍五入薪水到两位小数。
+SELECT 
+d.DEPARTMENT_NAME,d.LOCATION_ID,COUNT(*),ROUND(AVG(e.SALARY),2)
+FROM employees e,departments d
+where e.DEPARTMENT_ID = d.DEPARTMENT_ID
+GROUP BY d.DEPARTMENT_NAME,d.LOCATION_ID
+ 
+
+&子查询
+可以对两个查询进行组合，将一个查询的结果，作为另一个查询语句的子查询来完成
+子查询：子查询是一个 SELECT 语句，它是嵌在另一个 SELECT 语句中的子句中
+使用一个子查询相当于执行两个连续查询并且用第一个查询的结果作为第二个查询的搜索值。
+
+语法：
+select col | expr
+from table
+where expr (
+    select col | expr
+    from table
+)
+子查询类型可分为：单行子查询和多行子查询
+Tips:
+1.子查询需要放在圆括号中。
+2.子查询可以放到多个sql子句中，如where,having,from
+3.子查询需要放在比较条件的右边。
+4.在单行子查询中用单行运算符，在多行子查询中用多行运算符。
+
+示例：
+查询与Fox同一部门的同事，并显示他们的名字与部门ID。
+select e.last_name,e.department_id
+from employee e 
+where e.department_id = 
+(select department_id from deparments where last_name='Fox');
+
+单行子查询
+单行子查询是指从内查询中只返回一行的数据。
+在主查询中需要使用单行操作符
+示例：
+查询与Fox同一部门的同事，但是不包含他自己。
+
+select  empl.last_name  
+from  employees  empl  
+where  empl.department_id  =  
+(select e.department_id 
+from employees e 
+where e.last_name = 'Fox')
+and empl.last_name <> 'Fox';
+
+多行子查询
+多行子查询：子查询返回多行。对多行子查询要使用多行运算符
+
+多行比较运算符：
+IN ：等于列表中的任何成员
+ANY: 比较子查询返回的每个值
+
+ANY 运算符：与一个子查询返回的任意一个值进行比较。多个条件的连接词为or
+< ANY 意思是小于最大值。
+> ANY 意思是大于最小值。
+= ANY 等同于 IN。
+
+ALL运算符：比较一个值与子查询返回的全部值。多个条件的连接词为and
+< ALL 意思是小于最小值。
+> ALL 意思是大于最大值，
+
+IN运算符: 等于列表中的任何成员, 多个条件的连接词为or,相当于 = ALL
+NOT 运算符可以与 IN运算符一起使用,NOT IN 相当与 <> ALL
+
+子查询中的空值:
+内查询返回的值含有空值，则使用NOT IN 则无返回行，原因:
+大于、小于或不等于比较Null值，都返回null(与python类型，null为特殊类型的数据)
+但使用IN,等价于= ALL，则正常返回行数据
+
+示例：
+查找各部门收入为部门最低的那些雇员。显示他们的名字，薪水以及部门 ID。
+select e.last_name,e.salary,e.department_id
+from employees e 
+where e.salary in 
+(
+select min(salary)
+from departments
+group by department_id
+)
+Tips:
+1.区分子查询和多表联合查询的关键在于，最终显示的列是否来源两个表内容
+2.如果比较条件的值，需要新建一个查询才能获得，则推荐使用子查询
+
+&子查询的练习：
+1.写一个查询显示与 Zlotkey 在同一部门的雇员的 last name 和 hire date，结果中不包括 Zlotkey。
+
+SELECT
+e1.LAST_NAME,e1.HIRE_DATE
+FROM employees e1
+where e1.DEPARTMENT_ID = 
+(select e.DEPARTMENT_ID FROM employees e where e.LAST_NAME ='Zlotkey')
+AND e1.LAST_NAME <> 'Zlotkey';
+
+2.创建一个查询显示所有其薪水高于平均薪水的雇员的雇员号和名字。按薪水的升序排序。
+SELECT
+e1.EMPLOYEE_ID,e1.LAST_NAME
+FROM employees e1
+WHERE e1.SALARY >
+(select AVG(e.SALARY) from employees e)
+ORDER BY e1.SALARY;
+
+3.写一个查询显示所有工作在有任一雇员的名字中包含一个 u 的部门的雇员的雇员号和名字。
+
+SELECT
+e1.EMPLOYEE_ID,e1.LAST_NAME 
+FROM employees e1
+WHERE e1.DEPARTMENT_ID IN
+(SELECT e.DEPARTMENT_ID FROM employees e WHERE e.LAST_NAME like '%u%')
+
+4.显示在 Executive 部门的每个雇员的 department number、last name 和 job ID。
+
+SELECT
+e.DEPARTMENT_ID,e.LAST_NAME,e.JOB_ID
+FROM employees e
+WHERE e.DEPARTMENT_ID =
+(select d.DEPARTMENT_ID FROM departments d WHERE d.DEPARTMENT_NAME = 'Executive');
+
+
+&MySQL中索引
+索引是对数据库表中的一列或多列值进行排序的一种结构，使用索引可以更快速访问数据库表中的特定信息。
+
+索引是一种特殊的文件，它们包含着对数据表里所有记录的位置信息。
+更通俗的说，数据库索引好比是一本书前面的目录，能加快数据库的查询速度。
+
+MySQL 索引的建立对于MySQL 的高效运行是很重要的，索引可以大大提高 MySQL 的检索速度。
+
+MySQL中的索引类型
+普通索引：
+最基本的索引，它没有任何限制。
+
+唯一索引：
+索引列的值必须唯一，但允许有空值，如果是组合索引，则列值的组合必须唯一。
+
+主键索引：
+特殊的索引，每一条记录都有唯一的标识，不能为空，一般用primary key来约束。
+
+联合索引：
+在多个字段上建立索引，能够加速查询到速度
+
+
+
+
+索引优点：
+通过创建唯一性索引，可以保证数据库表中的每一行数据的唯一性；
+可以加快数据的检索速度；
+可以加速表与表之间的连接；
+在使用分组和排序进行检索的时候，可以减少查询中分组和排序的时间；
+
+索引缺点
+创建索引和维护索引要耗费时间，这种时间随着数据量的增加而增加；
+索引需要占用物理空间，数据量越大，占用空间越大；
+会降低表的增删改的效率，因为每次增删改索引都需要进行动态维护；
+什么时候需要创建索引
+
+频繁作为查询条件的字段应该创建索引；
+查询中排序的字段创建索引将大大提高排序的速度（索引就是排序加快速查找）；
+查询中统计或者分组的字段；
+什么时候不需要创建索引
+
+频繁更新的字段不适合创建索引，因为每次更新不单单是更新记录，还会更新索引，保存索引文件；
+where条件里用不到的字段，不创建索引；
+表记录太少，不需要创建索引；
+经常增删改的表；
+数据重复且分布平均的字段，因此为经常查询的和经常排序的字段建立索引。注意某些数据包含大量重复数据，因此他建立索引就没有太大的效果，例如性别字段，只有男女，不适合建立索引；
+
